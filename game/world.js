@@ -40,8 +40,7 @@ for(let i=0;i<=3;i++)part(i*w/3,h,5,268-h,6,0,white)
 for(let y of [h,211,264])part(w/2,y,w,4,6,0,white)
 if(h>10)part(w/2,h-3,w,3,22,4,white)
 for(let j of [-1,0,1]){
-let a=patch(174,24,(u,v)=>{let l=j?u*39+(j===1?w-13:-26):u*w,f=(j?20:9)+(j?5:2.6)*sin(l*.54+v*.78)+1.2*sin(l*1.12+v*2)+1.3*sin(7*v+l*.32);return[x+(s?f:l),2+287*v+sin(l*.38)*.81,z+(s?l:f)]},j?cloth:sheer);a.castShadow=false;roofs.push(a)}}
-function books(x,z,y,n){for(let j=0;j<n;j++)box(x+j*4,z,3.8,14,y,14+rand()*11,[green,wood,plaster,dark][j%4])}
+let a=patch(174,24,(u,v)=>{let l=j?u*39+(j===1?w-13:-26):u*w,f=(j?20:9)+(j?5:2.6)*sin(l*.54+v*.78)+1.2*sin(l*1.12+v*2)+1.3*sin(7*v+l*.32);if(x===239&&j===1)l-=40;if(x===239&&j===0)l*=.91;return[x+(s?f:l),2+287*v+sin(l*.38)*.81,z+(s?l:f)]},j?cloth:sheer);a.castShadow=false;roofs.push(a)}}
 function plant(x,z,y,s){
 cyl(x,z,y,17*s,27*s,white,13*s);cyl(x,z,y+27*s,15*s,1,wood)
 for(let i=0;i<19;i++){let a=i*2.39,b=24+rand()*28,h=28+rand()*36
@@ -81,7 +80,7 @@ for(let i=0;i<52;i++)box(490.3,124+i*2.78,1,1.6,17,37,dark)
 for(let z of [132,146])cyl(475,z,58,4,11,dark);for(let z of [127,261])for(let x of [459,484])cyl(x,z,0,1.4,14,dark)
 box(453,195,6,136,98,78,dark,1);box(456.2,195,.6,134,99,76,tv)
 for(let y of [116,156,196])box(472,66,24,81,y,3,wood)
-books(478,59,159,5);plant(508,64,16,1.12)
+plant(508,64,16,1.12)
 for(let i of [-1,1])for(let j of [-1,1])cyl(508+i*12,64+j*12,0,1,20,dark)
 shelves(637,373,120,44,13,81,buff,3,0,-1)
 for(let x of [584,690])for(let z of [356,390])cyl(x,z,0,2,14,buff)
@@ -101,7 +100,7 @@ box(945,32,55,47,92,1,tv)
 for(let i of [-1,1])for(let j of [-1,1]){let m=mesh(new T.TorusGeometry(8,.17,6,36),steel,945+13*i,93.1,32+j*11);m.rotation.x=pi/2}
 box(945,22,59,44,174,4,steel);box(945,14,24,27,178,98,steel)
 for(let y of [172,213]){box(840,12,88,24,y,3,wood);for(let i=0;i<4;i++){cyl(815+i*13,12,y+3,5,11+i,white);cyl(815+i*13,12,y+14+i,5,1.5,wood)}}
-plant(815,34,92,.46)
+plant(807,28,92,.37)
 box(1060,105,43,53,92,1,dark);cord([[1085,92,106],[1085,121,106],[1074,126,106],[1068,113,106]],1.3,dark)
 for(let z of [30,88,146]){box(1073,z,34,57,155,119,wood);box(1055,z,2,47,161,106,wood);for(let i of [-1,1])box(1053,z+i*25,3,3,155,118,wood)}
 shelves(1060,205,60,59,0,275,green,1,1);box(1027,205,3,50,119,34,tv,1);box(1024,205,3,44,147,2,steel,1);box(1023,268,1,63,59,3,dark)
@@ -122,30 +121,22 @@ box(x+i*15,z+j*15,49,7,62,23,cloth,3).rotation.y=a
 for(let k of [-1,1])for(let t of [-1,1]){let u=cos(a)*k+sin(a)*t,v=cos(a)*t-sin(a)*k;pole([x+u*18,0,z+v*18],[x+u*15,t>0?69:45,z+v*15],2,wood,1.5)}
 for(let k of [-1,1])box(x+k*16,z-k*i*j*16,3,45,62,3,wood,1).rotation.y=a}
 cyl(tx,tz,77,11,1,wood);cyl(tx,tz,78,6,14,plaster)
-for(let i of [-1,1]){cyl(tx+19*i,tz,77,7,1,white);cyl(tx+i*19,tz,78,4,7,white,3)}
 function chair(x,z,a){cyl(x,z,8,32,33,cloth);stop(x,z,50,52);for(let i=-6;i<=6;i++){let b=a+i*.26;box(x+30*sin(b),z+30*cos(b),10,10,18,53-abs(i)*3,cloth,5).rotation.y=b}}
-chair(59,365,-.46);chair(342,61,1.4)
+chair(59,365,-.46)
 box(191,209,210,165,4,29,cloth,10,true);box(191,209,202,160,29,25,cloth,11);box(298,209,15,172,3,99,cloth,7)
 for(let z of [169,249])cushion(257,z,62,54,72,23,cloth,.28)
 box(160,209,153,172,48,13,cloth,6)
 blanket(168,209,68,170,84,54,olive,-pi/2)
 shelves(149,22,99,40,0,77,wood,2);box(50,22,99,40,74,3,wood);box(4,22,5,40,0,74,wood)
-cyl(50,66,0,19,44,cloth);shelves(409,56,59,100,0,94,wood,2,1)
+cyl(50,66,0,19,44,cloth)
 shelves(354,142,68,47,0,83,plaster,2)
 for(let y of [5,94,188,234])box(413,206,49,172,y,3,wood)
 stop(413,206,49,172);pole([411,178,129],[411,178,287],1.7,steel)
 shelves(101,449,199,60,0,289,plaster,4)
-for(let y of [23,145]){box(386,632,87,210,y,10,wood,2);box(386,632,83,204,y+10,15,cloth,6);box(386,661,84,145,y+24,6,olive,3);cushion(386,556,y+29,66,39,14,cloth)}
+for(let y of [23]){box(386,632,87,210,y,10,wood,2);box(386,632,83,204,y+10,15,cloth,6);box(386,661,84,145,y+24,6,olive,3);cushion(386,556,y+29,66,39,14,cloth)}
 stop(386,632,87,210)
-for(let x of [346,426])for(let z of [531,733])box(x,z,6,6,0,198,wood,1)
-for(let y of [177,193])box(346,654,4,158,y,6,wood,1)
-for(let y=22;y<157;y+=25)box(341,551,6,40,y,4,wood,1)
-for(let z of [532,571])box(341,z,5,5,0,164,wood,1)
-box(94,708,140,60,73,4,wood,1,true)
-for(let x of [28,160])box(x,708,6,56,0,73,white)
-cyl(93,651,0,3,46,dark);cyl(93,651,44,21,6,cloth);box(93,632,38,6,47,33,cloth,3)
 for(let x of [182,297])box(x,718,3,40,0,142,wood)
-for(let h of [2,37,72,107,142]){box(240,718,118,40,h,3,wood);if(h<142)books(189,712,h+3,14)}
+for(let h of [2,37,72,107,142]){box(240,718,118,40,h,3,wood)}
 stop(240,718,118,40);cyl(321,718,0,18,41,cloth)
 pole([230,218,429],[330,218,429],1.6,dark)
 for(let y of [4,45,86,127,168,209,250])box(576,421,60,29,y,3,wood)
@@ -195,3 +186,111 @@ for(let i=0;i<6;i++)box(551+i*8,428,7,16,130,18+rand()*11,i%2?plaster:wood)
 for(let y of [78,98,118,138,158])box(602,601,2,48,y,2,dark)
 for(let z of [577,625])cyl(602,z,78,1,81,dark)
 for(let [x,z] of [[968,406],[547,594]])box(x,z,56,60,1,1.1,rug)
+
+// Objects in centimetres
+const ochre=material('ochre',0xd99538),blue=material('indigo',0x375273),brick=material('clay',0xb4523e),mint=material('mint',0x75aa96),paper=material('paper',0xefe3cb),coffee=material('coffee',0x432113),fur=material('fur',0xbf8752),pink=material('petal',0xf3b5ae)
+const screenFaces=[]
+function library(x,z,y,n,axis=0){
+let pos=0
+for(let j=0;j<n;j++){
+let w=2.1+rand()*2.2,h=17+rand()*10,d=13+rand()*5,m=[blue,brick,paper,buff,ochre,green,dark,mint][(j+Math.floor(y))%8]
+function piece(a,b,u,v,t,l,k){return axis?box(x+b,z+a,v,u,y+t,l,k):box(x+a,z+b,u,v,y+t,l,k)}
+let a=pos+w/2
+piece(a,0,w,d,0,h,m);piece(a,0,w-.48,d-.8,h,.13,paper)
+for(let u of [2,h-4,h-5])piece(a,d/2,w*.79,.22,u,.26,m===paper?dark:paper)
+pos+=w+.15}}
+function bloom(x,z,y,s=1,m=brick){
+cyl(x,z,y,9*s,14*s,m,6*s);cyl(x,z,y+12*s,9.5*s,2.4*s,m);cyl(x,z,y+14.4*s,8.5*s,.3*s,coffee)
+for(let i=0;i<8;i++){let a=i*2.4,h=s*(26+rand()*15),u=x+10*s*cos(a),v=z+10*s*sin(a)
+pole([x,y+12*s,z],[u,y+h,v],.24*s,herb)
+let l=oval(u,v,y+h*.68,2.7*s,1*s,7*s,i%2?herb:green);l.rotation.set(.85,a,.63)
+if(i%2==0)continue
+for(let j=0;j<6;j++){let t=pi*j/3;oval(u+2*s*cos(t),v+2*s*sin(t),y+h,1.9*s,1.8*s,1.6*s,i==3?pink:paper)}
+oval(u,v,y+h+.95*s,1.4*s,1.4*s,1.2*s,ochre)}}
+function mug(x,z,y,m,sign=1){
+cyl(x,z,y,7.4,.74,white,6);cyl(x,z,y+.74,4.7,8,m,3.55)
+cyl(x,z,y+8.76,4.08,.04,coffee);cyl(x,z,y+8.82,3.7,.04,fur);oval(x,z,y+8.88,1.4,2,.07,paper)
+cord([[x+sign*4,y+7.7,z],[x+sign*7.7,y+7.5,z],[x+sign*7.4,y+4,z],[x+sign*3.7,y+2,z]],.62,m)}
+function desk(adult){
+let x=adult?409:92,z=adult?58:706
+// u runs along the desktop, v faces the seat
+function pt(u,v){return adult?[x-v,z+u]:[x-u,z-v]}
+function slab(u,v,w,d,y,h,m,r=0,hit=false){let [a,b]=pt(u,v);return box(a,b,adult?d:w,adult?w:d,y,h,m,r,hit)}
+function tube(u,v,y,r,h,m){return cyl(...pt(u,v),y,r,h,m)}
+let width=adult?98:142
+slab(0,0,width,60,73,3.8,wood,1,true)
+for(let k of [-1,1])slab(k*(width/2-4),0,4,55,0,73,adult?dark:plaster,.6)
+if(!adult){
+slab(-48,0,32,49,3,68,white,1)
+for(let y of [6,27,48]){slab(-48,25,31,2,y,20,green,.6);slab(-48,26,9,2,y+13,1,dark)}
+slab(48,0,19,43,0,46,dark,1);slab(48,22,17,1,2,41,tv);for(let y of [13,31]){let ring=mesh(new T.TorusGeometry(6,.44,6,30),mint,...[x-48,y,z-23]);ring.rotation.y=pi}}
+slab(0,-12,24,17,77,1.4,steel,.6);slab(0,-15,5,4,78,27,steel,.7)
+let w=adult?70:57,h=w*.5625
+slab(0,-12,w+2,4,88,h+2,dark,1)
+let [a,b]=pt(0,-9.88)
+screenFaces.push([a,89+h/2,b,w,h,adult])
+slab(1,14,65,27,76.8,.33,adult?throwM:mint)
+slab(-5,13,39,14,77.13,1.2,dark,.5)
+for(let i=0;i<5;i++)for(let j=0;j<14;j++){
+if(i===4&&j>=3&&j<10)continue
+slab(-22.5+j*2.7,i*2.48+8.3,2.35,2.16,78.32,.56,adult?steel:paper)}
+slab(-6.3,18.3,18.3,2.2,78.32,.6,paper)
+oval(...pt(24,14),78.7,adult?5:3,adult?3:5,1.9,white)
+tube(41,-7,77,6,.9,dark);tube(41,-7,77,1,37,dark)
+slab(38,-7,8,1.6,113,2,dark)
+tube(36,-7,108,5,6,adult?gold:ochre);tube(36,-7,107.8,4.8,.3,lit)
+if(!adult)bloom(...pt(-51,-9),77,.73,white)
+else mug(...pt(-39,13),77,buff,-1)
+let [px,pz]=pt(0,55)
+stop(px,pz,42,42)
+tube(0,55,6,3,39,steel)
+for(let i=0;i<5;i++){let p=pi*i*.4,u=px+24*cos(p),v=pz+24*sin(p);pole([px,11,pz],[u,5,v],1.6,dark);oval(u,v,3,3,3,3,dark)}
+let seat=adult?throwM:green
+slab(0,56,48,44,42,8,seat,4)
+slab(0,77,43,7,49,adult?53:37,seat,3.5)
+for(let k of [-1,1]){slab(k*22,58,3,3,44,20,dark);slab(k*22,58,5,27,64,3,seat,1.5)}
+}
+desk(true);desk(false)
+for(let y of [164,203]){box(428,59,20,95,y,3,wood);library(427,35,y+3,12,1)}
+bloom(424,84,167,.62,white);bloom(158,22,77,.89)
+library(111,19,77,8)
+box(386,530,89,6,0,91,wood,2);box(386,535,85,5,30,58,olive,2)
+box(386,730,89,6,0,36,wood,1)
+for(let z of [544,719])for(let x of [349,422])cyl(x,z,0,3,24,wood)
+for(let y of [2,37,72,107])library(188,715,y+3,19)
+bloom(268,716,145,.9,white);library(190,714,145,8)
+library(472,34,159,11,1);library(472,46,199,7,1);bloom(474,84,119,.6,white)
+// A rug, wooden train, blocks, ball and plush bear
+box(208,588,173,110,0,1.1,rug,.5)
+for(let s of [-1,1])for(let j of [0,4])box(208,588+s*(50-j),161,1.1,1.11,.1,blue)
+for(let i=0;i<3;i++){let x=168+i*25,z=604
+box(x,z,24,12,5,4,wood,1)
+box(x,z,20,11,9,7,[brick,blue,ochre][i],1.3)
+if(!i){box(x+6,z,10,12,14,8,brick,1);box(x+6,z,13,14,22,2,blue);cyl(x-7,z,15,2,6,dark)}
+for(let k of [-1,1])for(let s of [-1,1]){cyl(x+6*k,z+s*6,2.5,4,5,dark).rotation.x=pi/2;oval(x+6*k,z+s*8.6,5,1.6,.6,1.6,ochre)}}
+for(let j=0;j<7;j++){let x=236+j%3*9,z=568;let k=Math.floor(j/3)
+box(j===5?273:x,j===5?581:z,8,8,j===5?1.1:1.1+k*8,8,[ochre,mint,blue,brick][j%4],.65)}
+oval(262,609,12,11,11,11,brick)
+for(let a of [0,1.57])mesh(new T.TorusGeometry(11,.57,8,36),paper,262,12,609).rotation.y=a
+function bear(x,z,y){
+oval(x,z,y+13,10,8,12,fur);oval(x,z-5,y+12,7,4,8,paper)
+oval(x,z,y+27,11,9,10,fur)
+for(let k of [-1,1]){
+oval(x+k*8,z,y+34,4,3,4,fur);oval(x+k*8,z-2,y+34,2.6,1.5,2.6,pink)
+oval(x+k*4.5,z-8,y+28,1,1,1,dark);oval(x+k*10,z,y+14,4,5,8,fur).rotation.z=k*.43
+oval(x+k*7,z-6,y+5,5,7,5,fur)}
+oval(x,z-8,y+24,5,3,4,paper);oval(x,z-11,y+25,1.7,1,1.3,coffee);cyl(x,z,y+18,8,3,brick)}
+bear(301,599,0);bear(391,581,53)
+// Kitchen
+for(let i of [-1,1])mug(tx+24*i,tz-9*i,76.8,i===1?buff:white,i)
+bloom(882,31,92,.68,green)
+let cx=847
+box(cx,32,30,35,92,4,dark,1.5);box(cx,23,30,19,96,31,steel,2)
+box(cx,33,30,33,116,14,steel,2);box(cx,50,27,2,117,11,dark,.9)
+for(let x of [cx-9,cx+9])cyl(x,52,120,2.3,3,steel).rotation.x=pi/2
+for(let x of [cx-2,cx+2])oval(x,51.25,123,1,.5,1,lit)
+cyl(cx,42,113,5,3,dark);cyl(cx,42,111,3,2,steel);box(cx-10,46,19,3,113,2.6,dark,1).rotation.y=.4
+for(let i=0;i<9;i++)box(cx,32+2*i,27,.85,96,.55,steel)
+mug(cx,41,96.6,white)
+cord([[859,118,46],[862,111,48],[864,103,50]],.8,steel)
+cyl(870,45,92,5,11,steel,6)

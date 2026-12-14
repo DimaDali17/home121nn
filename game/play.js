@@ -26,7 +26,7 @@ o.geometry.computeVertexNormals()})
 }
 
 async function load(){
-let [floorTex,walnut,wool,porcelain,street,data]=await Promise.all([...['finish0','finish1','finish2','finish3','garden'].map(a=>loader.loadAsync('../cinema/'+a+'.webp')),fetch('sun.bin').then(r=>r.arrayBuffer())])
+let [floorTex,walnut,wool,porcelain,street,data]=await Promise.all([...['finish0','finish1','finish2','finish3','garden'].map(a=>loader.loadAsync('../cinema/'+a+'.webp')),fetch('sun.bin?v=10').then(r=>r.arrayBuffer())])
 for(let m of [floorTex,walnut,wool,porcelain,street]){m.colorSpace=T.SRGBColorSpace;m.wrapS=m.wrapT=T.MirroredRepeatWrapping;m.anisotropy=4}
 for(let [m,map,len,str] of [[oak,floorTex,230,.12],[wood,walnut,113,.055],[cloth,wool,16,.21],[olive,wool,14,.18],[throwM,wool,12,.27],[rug,wool,18,.2],[tile,porcelain,130,.025],[stone,porcelain,110,.05]]){
 Object.assign(m,{map,bumpMap:map,bumpScale:str,unit:len})}
@@ -68,6 +68,22 @@ for(let [x,z,r] of [[555,-235,0],[-260,385,pi/2]]){let o=new T.Mesh(new T.PlaneG
 tailor();R.shadowMap.needsUpdate=true
 }
 const mirrors=[]
+for(const [x,y,z,w,h,adult] of screenFaces){
+let a=document.createElement('canvas');a.width=960;a.height=540
+let g=a.getContext('2d')
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function label(s,x,y,size,color='#eef5fd'){g.fillStyle=color;g.font='600 '+size+'px Arial';g.fillText(s,x,y)}
+if(adult){
+rect(0,0,960,540,'#101f2d');label('EF   /   EASYFORM',42,61,29);label('ОБЗОР ПРОДАЖ',681,59,20,'#91afbd')
+for(let i=0;i<3;i++){rect(40+i*300,100,278,112,'#21364a');label(['Заказы','Выкупы','Прибыль'][i],58+i*300,137,19);for(let j=0;j<14;j++)rect(59+i*300+j*17,192,11,-12-30*(.5+.45*sin(j+i)+j*.03),['#f5cb88','#98bdd8','#71d5ac'][i])}
+for(let i=0;i<5;i++)rect(42,266+52*i,876,1,'#36516b')
+for(let k=0;k<2;k++){g.strokeStyle=k?'#ecbc72':'#69dfbf';g.lineWidth=6;g.beginPath();for(let i=0;i<=30;i++)g.lineTo(42+i*29,420+30*k-4*i+28*sin(i*.9+k)+13*cos(i*2));g.stroke()}}
+else{
+rect(0,0,960,540,'#8bd5ed');g.fillStyle='#ffed9c';g.beginPath();g.arc(720,113,71,0,7);g.fill()
+for(let i=0;i<4;i++){g.fillStyle=['#86adc5','#567694','#539181','#317360'][i];g.beginPath();g.moveTo(0,540);for(let j=0;j<15;j++)g.lineTo(j*75,231+68*i+72*Math.sin(i+j*.79));g.lineTo(960,540);g.fill()}
+for(let i=0;i<5;i++)rect(370+i*48,485,36,35,['#fff','#ff945e','#f2d588','#65cedd','#fff'][i])}
+let map=new T.CanvasTexture(a);map.colorSpace=T.SRGBColorSpace
+let panel=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,toneMapped:false}));panel.position.set(x,y,z);panel.rotation.y=adult?-pi/2:pi;S.add(panel)}
 for(let [x,z,s] of [[1085,436,-1],[447,598,1]]){
 let rt=new T.WebGLRenderTarget(384,384),cam=new T.PerspectiveCamera(),disc=new T.Mesh(new T.CircleGeometry(s>0?25:36,64),new T.MeshBasicMaterial({map:rt.texture,color:0xe9e9e9}))
 disc.rotation.y=s*pi/2;disc.position.set(x,152,z);if(s>0)disc.scale.y=1.5;S.add(disc);mirrors.push({x,z,s,cam,rt,disc})}
@@ -114,12 +130,12 @@ for(let {s,arm,elbow,hip,knee,foot} of limbs){
 let flex=max(0,s*cos(t))*weight
 hip.rotation.x=s*swing*.46+flex*.32;knee.rotation.x=-.06-.8*flex;foot.rotation.x=-hip.rotation.x-knee.rotation.x-.26*flex
 arm.rotation.x=-s*swing*.36-.12;elbow.rotation.x=.24+.2*flex}}
-const spots=[['Гостиная',489,329,884,95],['Кухня',981,276,527,159],['Обеденная зона',770,331,941,77],['Спальня',134,364,263,168],['Детская',242,471,349,698],['Гардеробная',354,372,355,142],['Прихожая',778,521,801,171],['Ванная',929,424,1085,476],['Душевая',552,567,456,688]]
+const spots=[['Гостиная',489,329,884,95],['Кухня',981,276,527,159],['Обеденная зона',770,331,941,77],['Спальня',134,364,263,168],["Детская",239,472,217,682],['Гардеробная',354,372,355,142],['Прихожая',778,521,801,171],['Ванная',929,424,1085,476],['Душевая',552,567,456,688],["Рабочее место",222,76,416,54],["Компьютер в детской",173,530,91,703],["Кофеварка",744,162,864,44]]
 let pad=$('#pad'),where=$('#where'),screen=R.domElement,third=false,fast=false,keys={},yaw=0,pitch=-.12,phase=0,dx=0,dz=0,look=null,joy=null,dirty=true,last=0,weight=0
 function resize(){C.aspect=innerWidth/innerHeight;C.fov=C.aspect<1?86:65;C.updateProjectionMatrix();R.setPixelRatio(min(devicePixelRatio,1.55));R.setSize(innerWidth,innerHeight);dirty=true}
 onresize=resize;resize()
 function free(x,z,r=16){return x>r&&x<1090-r&&z>r&&z<(x>608-r?568-r:740-r)&&!solid.some(([a,b,c,d])=>x>a-r&&x<c+r&&z>b-r&&z<d+r)}
-function spawn(i){let [,x,z,u,v]=spots[i];player.position.set(x,0,z);yaw=Math.atan2(x-u,z-v);pitch=i>6?-.35:-.13;dirty=true}
+function spawn(i){let [,x,z,u,v]=spots[i];player.position.set(x,0,z);yaw=Math.atan2(x-u,z-v);pitch=i===4?-.55:i>6?-.32:-.13;dirty=true}
 spots.forEach(([n],i)=>where.add(new Option(n,i)))
 where.onchange=()=>{spawn(+where.value);where.blur()}
 function switchCamera(){third=!third;$('#dot').hidden=third;$('#view').textContent=third?'От первого лица':'За плечом';dirty=true}
@@ -144,7 +160,7 @@ let u=x+(a*cs+b*sn)*speed,v=z+(b*cs-a*sn)*speed
 if(free(u,z))p.x=u;if(free(p.x,v))p.z=v
 $('#status').hidden=true
 let id=spots.reduce((k,r,j)=>Math.hypot(r[1]-p.x,r[2]-p.z)<Math.hypot(spots[k][1]-p.x,spots[k][2]-p.z)?j:k,0)
-if(document.activeElement!==where)where.value=p.x<440?(p.z>416?4:p.x>313&&p.z<306&&p.z>110?5:3):p.x>873&&p.z>302?7:p.z>536&&p.x<608?8:p.z>399&&p.x>612?6:id===1||id===2?id:0}
+if(document.activeElement!==where)where.value=id>=9?id:p.x<440?(p.z>416?4:p.x>313&&p.z<306&&p.z>110?5:3):p.x>873&&p.z>302?7:p.z>536&&p.x<608?8:p.z>399&&p.x>612?6:id===1||id===2?id:0}
 let step=Math.hypot(p.x-x,p.z-z)
 if(step||weight>.01){phase+=(b>0?-1:1)*step*.049;weight+=(Number(step>.02)-weight)*min(1,dt*13);dirty=true}
 if(dirty){
@@ -157,4 +173,4 @@ C.position.set(p.x+(sn+cs*.31)*dist,158+dist*.275+sin(2*phase)*weight*.7,p.z+(cs
 C.rotation.set((dist?Math.max(-.57,Math.min(.48,pitch)):pitch)-dist*.00123,yaw,0,'YXZ')
 reflect();R.render(S,C);dirty=false}
 requestAnimationFrame(frame)}
-spawn(0);load().then(()=>{frame(performance.now());$('#loading').hidden=true;setTimeout(()=>$('#status').hidden=true,6000)}).catch(e=>{console.error(e);$('#state').textContent=e.message})
+let startAt=({desk:9,kids:4,coffee:11,pc:10})[location.hash.slice(1)]||0;where.value=startAt;spawn(startAt);load().then(()=>{frame(performance.now());$('#loading').hidden=true;setTimeout(()=>$('#status').hidden=true,6000)}).catch(e=>{console.error(e);$('#state').textContent=e.message})

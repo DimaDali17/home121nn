@@ -69,7 +69,7 @@ button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);bor
   .walk{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+.panel{border-radius:20px;backdrop-filter:blur(16px)}button{border-radius:12px}.walk{top:auto;bottom:calc(86px + env(safe-area-inset-bottom));left:20px;right:auto}.panel:not(.closed)~.walk{display:none}.toggle{display:block}.panel.closed .body,.panel.closed small,.panel.closed .eyebrow{display:none}.panel.closed h1{font-size:15px;margin:0}.panel.closed{padding:10px 14px}#enter{background:#324e42;color:white;padding:11px 14px;white-space:nowrap}.head{align-items:center;gap:6px}.panel.closed .head{justify-content:space-between}.panel:not(.closed) #enter{display:none} @media(max-width:390px){.panel.closed h1{font-size:12px}#enter{padding:9px}} </style>
 </head>
 <body>
 <div id="stage"></div>
@@ -78,10 +78,10 @@ button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);bor
 <aside class="panel" id="panel">
   <div class="head">
     <div>
-      <div class="eyebrow">3D-макет · М 1:60 → 1:1</div>
-      <h1>Квартира 69,5&nbsp;м²<small>3 комнаты, кухня-гостиная, 2 санузла · потолок 2,9 м</small></h1>
+      <div class="eyebrow">Интерьер · 3D</div>
+      <h1>Квартира 69,5&nbsp;м²<small>Спальня, детская, кухня-гостиная, 2 санузла · потолок 2,9 м</small></h1>
     </div>
-    <button class="toggle" id="toggle" aria-expanded="true">Скрыть</button>
+    <button id="enter">Войти</button><button class="toggle" id="toggle" aria-expanded="true">Скрыть</button>
   </div>
   <div class="body">
     <div class="group">
@@ -92,7 +92,7 @@ button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);bor
       </div>
       <div class="row">
         <button id="t-cut" aria-pressed="false">Срез стен</button>
-        <button id="t-lbl" aria-pressed="true">Подписи</button>
+        <button id="t-lbl" aria-pressed="false">Подписи</button>
       </div>
     </div>
     <div class="group">
@@ -134,14 +134,14 @@ const camera=new THREE.PerspectiveCamera(50,1,0.02,200);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.dampingFactor=0.09;
 
-scene.add(new THREE.HemisphereLight(0xffffff,0xb8b0a4,0.62));
-const sun=new THREE.DirectionalLight(0xfff4e6,0.75);
+scene.add(new THREE.HemisphereLight(0xffffff,0xb8b0a4,0.83));
+const sun=new THREE.DirectionalLight(0xffedcf,1.05);
 sun.position.set(-6,12,-8);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40});
 sun.shadow.bias=-0.0004;
 scene.add(sun);
-const fill=new THREE.DirectionalLight(0xffffff,0.25);fill.position.set(8,6,10);scene.add(fill);
+const fill=new THREE.DirectionalLight(0xfff7ee,0.34);fill.position.set(8,6,10);scene.add(fill);
 
 /* ---------- textures ---------- */
 function rng(seed){return()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};}
@@ -284,7 +284,7 @@ wall('y',8900,8992,4960,5670);
 wall('x',3012,3100,8922,10900);                                               // кухня | санузел 1
 
 /* ---------- двери: открытые полотна ---------- */
-function leaf(x1,y1,x2,y2){bx(x1,y1,x2,y2,0,2080,doorM);const cx=(x1+x2)/2,cy=(y1+y2)/2;}
+function leaf(x1,y1,x2,y2){bx(x1,y1,x2,y2,0,2080,doorM,walls);const cx=(x1+x2)/2,cy=(y1+y2)/2;}
 leaf(3600,3958,4385,4000);   // спальня
 leaf(3600,4209,4385,4251);   // детская
 leaf(5894,4500,5936,5330);   // санузел 2
@@ -493,20 +493,97 @@ bx(8683,5000,8900,5670,0,450,walnut);bx(8683,5000,8900,5670,1850,1880,walnut);
 for(const y of [5150,5330,5510])cyl(8890,y,25,1650,1700,walnutD,scene,10);
 bx(7531,5250,8524,5640,0,8,M('#cbbfae',{roughness:1}),scene,false);
 
+function surface(wood){
+ const c=document.createElement('canvas');c.width=c.height=512;
+ const g=c.getContext('2d'),im=g.createImageData(512,512),random=rng(732);
+ for(let i=0;i<512*512;i++){
+ const x=i%512,y=i>>9,k=y+3*Math.sin(x/90+y/24)+Math.sin(x/27+y/12);
+ const v=wood?216+12*Math.sin(k*1.7)+14*Math.cos(k*.24)+random()*20:210+random()*30+11*(x%2+y%2);
+ im.data.set([v,v,v,255],4*i)}
+ g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t
+}
+const grain=surface(true),weave=surface(false);
+for(const m of [walnut,walnutD,doorM,bunk,frameM]){m.map=grain;m.bumpMap=grain;m.bumpScale=.0015}
+function soften(o,r){
+ const {width:w,height:h,depth:d}=o.geometry.parameters;
+ const g=new THREE.BoxGeometry(w,h,d,12,12,12),p=g.attributes.position,n=g.attributes.normal;
+ const lim=new THREE.Vector3(w/2-r,h/2-r,d/2-r),lo=lim.clone().negate();
+ for(let i=0;i<p.count;i++){
+ let a=new THREE.Vector3().fromBufferAttribute(p,i),b=a.clone().clamp(lo,lim),v=a.sub(b).normalize();b.addScaledVector(v,r);
+ p.setXYZ(i,b.x,b.y,b.z);n.setXYZ(i,v.x,v.y,v.z)}
+ o.geometry.dispose();o.geometry=g
+}
+scene.traverse(o=>{
+ if(!o.isMesh||o.geometry.type!=='BoxGeometry'||o.parent===walls)return;
+ const {width:w,height:h,depth:d}=o.geometry.parameters,m=o.material;
+ if(Math.min(w,h,d)<.035)return;
+ if(m.roughness===1||m===sofaS||m===sofaM){m.map=weave;soften(o,Math.min(.086,.46*Math.min(w,h,d)))}
+ else if([white,walnut,sage,teal,top].includes(m))soften(o,.012)
+});
+function pebble(x,y,z,a,b,c,m,rot=0){
+ const o=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),m);o.scale.set(a,b,c);o.rotation.z=rot;o.position.set(X(x),z,Z(y));o.castShadow=o.receiveShadow=true;scene.add(o);return o
+}
+const clay=M('#af6346'),cream=M('#f4e3c9'),olive=M('#68794e'),brass=M('#b68c52',{metalness:.32});
+for(const [x,y,z,m] of [[6500,2150,.69,clay],[6490,1740,.71,cream],[5830,785,.66,olive]])pebble(x,y,z,.135,.255,.26,m,-.33);
+for(const y of [1680,2460])pebble(2420,y,.625,.32,.115,.35,cream,.19);
+for(let i=0;i<9;i++)pebble(1120+i*85,2090,.542,.095,.026,.81,M('#89927d'));
+for(const [x,y,z] of [[TX,TY,750],[1330,233,760],[5210,1780,0]]){
+ cyl(x,y,71,z,z+170,cream,scene,32,93);cyl(x,y,42,z+165,z+218,cream);
+ for(let j=0;j<7;j++){const a=j*2.4;const stem=cyl(x,y,3,z+185,z+480+j*17,olive,scene,5);stem.rotation.z=.42*Math.cos(a);stem.rotation.x=.42*Math.sin(a);
+ pebble(x-80*Math.cos(a),y+80*Math.sin(a),z*S+.46+j*.017,.053,.122,.023,j%2?olive:sofaS,.85*Math.cos(a)).rotation.y=a}
+}
+for(const [i,j] of [[1,1],[1,-1],[-1,1],[-1,-1]]){
+ const x=TX+i*244,y=TY+j*244;cyl(x,y,117,751,765,white,scene,36,95);cyl(x,y,88,765,769,cream);
+ cyl(x-145*i,y+36*j,34,750,842,teal)}
+for(const x of [8110,8760])for(const z of [245,485,735])bx(x-85,605,x+85,628,z,z+13,brass);
+for(const x of [6010,6360,6710])for(const z of [1220,1650,2070]){
+ bx(x-149,3612,x+149,3650,z,z+15,walnut);
+ for(let k=0;k<4;k++)bx(x-110+k*52,3595,x-65+k*52,3642,z+15,z+145+(k*71+z)%105,[cream,clay,walnut,olive][k])}
+for(let j=0;j<12;j++)bx(1740+j*75,6880,1802+j*75,7100,425,570+j%4*29,[clay,olive,cream,teal][j%4]);
+for(const [x,y,w,d] of [[1460,2100,2480,2400],[5490,1960,1630,1940],[2030,5720,2100,1450]]){
+ const rug=bx(x-w/2,y-d/2,x+w/2,y+d/2,1,13,new THREE.MeshStandardMaterial({color:0xd9c7aa,map:weave,roughness:.98}),scene,false);
+ rug.receiveShadow=true;
+ for(let j=0;j<4;j++)for(const a of [-1,1]){
+ const t=y+a*(d/2-50-j*18);bx(x-w/2,t,x+w/2,t+6,13,14,j===2?clay:cream,scene,false)}
+}
+const roof=bx(-50,-50,11000,7500,H,H+30,M('#fcfaf4'),scene,false);
+roof.visible=false;bx(7531,5660,8524,5700,0,2100,doorM,walls);
+wall('y',8683,8922,3012,3632);
+wall('x',3012,3100,8683,8922);
+const lamps=[];
+for(const [x,y] of [[6500,1650],[1880,2091],[2260,5650],[8100,4050]]){
+ const l=new THREE.PointLight(0xffdfae,.38,4);l.position.set(X(x),2.08,Z(y));scene.add(l);lamps.push(l)}
+const shade=document.createElement('canvas');shade.width=1200;shade.height=850;
+const pen=shade.getContext('2d');pen.scale(100,100);pen.translate(6,4.25);
+const obstacles=[];
+scene.updateMatrixWorld(true);
+scene.traverse(o=>{
+ if(!o.isMesh||floors.includes(o)||o===ground||o.parent===deco)return;
+ const b=new THREE.Box3().setFromObject(o),u=b.min,v=b.max;
+ if(u.y<.46&&v.y>.09){
+ pen.fillStyle='rgba(42,25,11,.24)';pen.shadowColor='#432b1b';pen.shadowBlur=15;
+ pen.fillRect(u.x,u.z,v.x-u.x,v.z-u.z)}
+ if(u.y<1.78&&v.y>.32&&o.material!==doorM)obstacles.push([u.x-.105,v.x+.105,u.z-.105,v.z+.105])
+});
+const ao=new THREE.Mesh(new THREE.PlaneGeometry(12,8.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shade),transparent:true,opacity:.66,depthWrite:false}));
+ao.rotation.x=-Math.PI/2;ao.position.y=.016;scene.add(ao);
+function free(x,z){return x>X(150)&&x<X(10750)&&z>Z(150)&&z<Z(x>X(5980)?5520:7250)&&!obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)}
+renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+
 /* ---------- rooms ---------- */
 const rooms=[
  {id:'kitchen',name:'Кухня-гостиная',area:'25,3',c:[7300,2300],cam:[4700,3750,1550],look:[10400,600,1200]},
- {id:'bed',name:'Спальня',area:'15,4',c:[1500,3350],cam:[400,3880,1600],look:[3000,1500,800]},
- {id:'kids',name:'Детская',area:'14,0',c:[1900,5700],cam:[4200,4350,1600],look:[300,7000,1000]},
+ {id:'bed',name:'Спальня',area:'15,4',c:[1500,3350],cam:[1500,3650,1600],look:[3000,1500,800]},
+ {id:'kids',name:'Детская',area:'14,0',c:[1900,5700],cam:[3970,4600,1600],look:[300,7000,1000]},
  {id:'ward',name:'Гардероб',area:'2,2',c:[3530,2200],cam:[3530,3700,1600],look:[3530,1300,1300]},
- {id:'hall',name:'Прихожая',area:'4,2',c:[7900,5150],cam:[7650,5550,1600],look:[7300,1500,1300]},
- {id:'bath1',name:'Санузел 1',area:'5,1',c:[9750,4200],cam:[9100,4300,1650],look:[10800,3500,1000]},
- {id:'bath2',name:'Санузел 2',area:'3,3',c:[5250,6100],cam:[5800,5650,1650],look:[4500,7000,1000]}
+ {id:'hall',name:'Прихожая',area:'4,2',c:[7900,5150],cam:[8020,4850,1600],look:[7300,1500,1300]},
+ {id:'bath1',name:'Санузел 1',area:'5,1',c:[9750,4200],cam:[9260,4310,1650],look:[10800,3500,1000]},
+ {id:'bath2',name:'Санузел 2',area:'3,3',c:[5250,6100],cam:[5520,5750,1650],look:[4500,7000,1000]}
 ];
 /* ---------- labels ---------- */
 const labelsEl=document.getElementById('labels');
 rooms.forEach(r=>{const d=document.createElement('div');d.className='lbl';d.innerHTML=r.name+'<br><i>'+r.area+' м²</i>';labelsEl.appendChild(d);r.el=d;r.v=new THREE.Vector3(X(r.c[0]),.05,Z(r.c[1]));});
-let showLabels=true;
+let showLabels=false;
 const tmp=new THREE.Vector3();
 function placeLabels(){
   const w=renderer.domElement.clientWidth,h=renderer.domElement.clientHeight;
@@ -532,7 +609,7 @@ function flyTo(pos,target,after){
 }
 const wide=()=>innerWidth>900?-1.3:0;
 const portrait=()=>camera.aspect<0.9;
-const overPos=()=>portrait()?[new THREE.Vector3(11,13.5,0.8),new THREE.Vector3(0,0,0.2)]:[new THREE.Vector3(2.6+wide(),11,9.2),new THREE.Vector3(wide(),0,.6)];
+const overPos=()=>portrait()?[new THREE.Vector3(9,14.4,0.8),new THREE.Vector3(0,0,0.2)]:[new THREE.Vector3(2.6+wide(),11,9.2),new THREE.Vector3(wide(),0,.6)];
 function overview(){mode='orbit';setWalk(false);setOrbitControls();setFov(48);if(!cut)toggleCut();const [a,b]=overPos();flyTo(a,b,setOrbitControls);press('v-over');}
 function topView(){mode='orbit';setWalk(false);setOrbitControls();setFov(48);if(portrait())flyTo(new THREE.Vector3(.01,20,0),new THREE.Vector3(0,0,0),setOrbitControls);else flyTo(new THREE.Vector3(wide(),15.5,.01),new THREE.Vector3(wide(),0,0),setOrbitControls);press('v-top');}
 function goInside(pos,dir){
@@ -555,21 +632,23 @@ document.getElementById('v-top').onclick=topView;
 let cut=false;
 const clipPlane=new THREE.Plane(new THREE.Vector3(0,-1,0),1.22);renderer.localClippingEnabled=true;
 Object.values(mats).forEach(m=>{m.side=THREE.DoubleSide;});
-function toggleCut(){cut=!cut;walls.scale.y=cut?.42:1;deco.visible=!cut;scene.traverse(o=>{if(o.isMesh&&!floors.includes(o)){o.material.clippingPlanes=cut?[clipPlane]:[];o.material.clipShadows=true;o.material.needsUpdate=true;}});document.getElementById('t-cut').setAttribute('aria-pressed',cut);}
+function toggleCut(){cut=!cut;walls.scale.y=cut?.32:1;deco.visible=!cut;renderer.shadowMap.needsUpdate=true;document.getElementById('t-cut').setAttribute('aria-pressed',cut);}
 document.getElementById('t-cut').onclick=()=>{if(mode==='inside')overview();toggleCut();};
 document.getElementById('t-lbl').onclick=e=>{showLabels=!showLabels;e.currentTarget.setAttribute('aria-pressed',showLabels);};
 const panel=document.getElementById('panel'),tg=document.getElementById('toggle');
 function setMenu(open){panel.classList.toggle('closed',!open);tg.textContent=open?'Скрыть':'Меню';tg.setAttribute('aria-expanded',open);}
 tg.onclick=()=>setMenu(panel.classList.contains('closed'));
 const phone=()=>matchMedia('(max-width:640px)').matches;
-if(phone())setMenu(false);
+setMenu(false);
+const enter=document.getElementById('enter');
+enter.onclick=()=>mode==='inside'?overview():roomView(rooms[0]);
 document.querySelectorAll('#v-over,#v-top,.rooms button').forEach(b=>b.addEventListener('click',()=>{if(phone())setMenu(false);}));
 const touch=matchMedia('(pointer: coarse)').matches;
 document.getElementById('hint').innerHTML=touch
  ?'<b>Палец</b> — вращать · <b>щипок</b> — масштаб · <b>двойной тап</b> по полу — встать в эту точку. Внутри: стрелки внизу — идти.'
  :'<b>Тяни</b> — вращать · <b>колесо</b> — масштаб · <b>правая кнопка</b> — сдвиг · <b>двойной клик</b> по полу — встать в эту точку. Внутри: <b>WASD</b> или стрелки — идти.';
 const walkEl=document.getElementById('walk');
-function setWalk(on){walkEl.hidden=!on||!touch;}
+function setWalk(on){roof.visible=on;enter.textContent=on?"Обзор":"Войти";setMenu(false);walkEl.hidden=!on||!touch;}
 
 /* ---------- walking ---------- */
 const keys={};
@@ -589,7 +668,10 @@ function walk(dt){
   if(!f&&!s)return;
   fwd.subVectors(controls.target,camera.position);fwd.y=0;fwd.normalize();side.crossVectors(fwd,up);
   const step=fwd.multiplyScalar(f*1.6*dt).add(side.multiplyScalar(s*1.6*dt));
-  camera.position.add(step);controls.target.add(step);
+  const p=camera.position;
+  if(!free(p.x+step.x,p.z))step.x=0;
+  if(!free(p.x+step.x,p.z+step.z))step.z=0;
+  p.add(step);controls.target.add(step);
 }
 
 /* ---------- double click / double tap on floor ---------- */
@@ -599,7 +681,7 @@ function pickFloor(cx,cy){
   ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
   const hit=ray.intersectObjects(floors,false)[0];if(!hit)return;
   const pos=new THREE.Vector3(hit.point.x,1.6,hit.point.z);
-  let dir;
+  if(!free(pos.x,pos.z))return;let dir;
   if(mode==='inside'){dir=new THREE.Vector3().subVectors(controls.target,camera.position);}
   else{dir=new THREE.Vector3().subVectors(hit.point,camera.position);dir.y=-0.08;}
   if(Math.hypot(dir.x,dir.z)<1e-3)dir.set(0,-.05,-1);
@@ -633,3 +715,4 @@ requestAnimationFrame(frame);
 </script>
 </body>
 </html>
+

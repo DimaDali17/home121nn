@@ -95,7 +95,7 @@ S.add(new T.HemisphereLight(0xfff6ea,0xe2c1a6,1.18))
 let sun=new T.DirectionalLight(0xffd49a,5.1);sun.position.set(380,590,-310);sun.target.position.set(735,0,320);S.add(sun,sun.target);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-650,right:650,top:520,bottom:-520,near:1,far:2000});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0002;sun.shadow.normalBias=.32
 for(let [x,z,p] of [[814,135,42000],[361,250,35000],[365,581,34000],[1090,195,21500],[1090,446,21000],[729,590,16000],[927,455,18000]]){
 let l=new T.PointLight(0xffe1b8,p,380,2);l.position.set(x,176,z);S.add(l)}
-let views=[['Гостиная',687,341,1100,156],['Кухня',913,363,1080,129],['У окна',1102,177,708,214],['Спальня',637,376,405,229],['Детская',543,492,563,666],['Прихожая',942,527,919,210],['Ванная',1019,446,1141,483],['Душевая',771,548,686,636],['Гардеробная',593,366,605,190]]
+let views=[['Гостиная',687,341,1100,156],['Кухня',913,363,1080,129],['У окна',1102,177,708,214],['Спальня',531,404,439,224],['Детская',359,512,581,608],['Прихожая',942,527,919,210],['Ванная',1019,446,1141,483],['Душевая',768,541,703,674],['Гардеробная',593,405,605,190]]
 const ao=document.createElement('canvas');ao.width=ao.height=128;
 let ctx=ao.getContext('2d');ctx.filter='blur(12px)';ctx.fillStyle='#241206';ctx.fillRect(22,22,84,84)
 let am=new T.MeshBasicMaterial({map:new T.CanvasTexture(ao),transparent:true,opacity:.49,depthWrite:false}),plane=new T.PlaneGeometry()
